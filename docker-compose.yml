@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:13
+    restart: always
+    environment:
+      POSTGRES_DB: openproject
+      POSTGRES_USER: openproject
+      POSTGRES_PASSWORD: openproject123
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  openproject:
+    image: openproject/community:13
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "8080:80"
+    environment:
+      DATABASE_URL: postgres://openproject:openproject123@db/openproject
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      RAILS_ENV: production
+
+      OPENPROJECT_HOST__NAME: ${HOST_NAME}
+      OPENPROJECT_HTTPS: "false"
+
+      PUMA_MIN_THREADS: "1"
+      PUMA_MAX_THREADS: "2"
+      WEB_CONCURRENCY: "1"
+
+    volumes:
+      - op_assets:/var/openproject/assets
+
+volumes:
+  pgdata:
+  op_assets:
